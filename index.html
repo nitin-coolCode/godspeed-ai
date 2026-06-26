@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GodSpeed.AI | Advanced Data Automation</title>
+    <meta name="description" content="Deploy custom enterprise agents and automate complex workflows. Scale your intelligence with GodSpeed.AI today.">
+    
+    <meta property="og:title" content="GodSpeed.AI | Data Intelligence">
+    <meta property="og:description" content="Next-generation neural ecosystems built for the long term.">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23172B36'/><text x='50%' y='50%' font-family='monospace' font-weight='bold' font-size='60' fill='%23FFC801' dominant-baseline='central' text-anchor='middle'>G</text></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        arctic: '#F1F6F4',      // Arctic Powder
+                        forsythia: '#FFC801',   // Forsythia
+                        nocturnal: '#114C5A',   // Nocturnal Expedition
+                        mystic: '#D9E8E2',      // Mystic Mint
+                        saffron: '#FF9932',     // Deep Saffron
+                        oceanic: '#172B36',     // Oceanic Noir
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #172B36; color: #F1F6F4; overflow-x: hidden; }
+        
+        #loader {
+            transition: opacity 500ms ease-in-out, visibility 500ms;
+            z-index: 9999;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .bg-grid {
+            background-image: radial-gradient(rgba(217, 232, 226, 0.1) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Strict Architecture Grid Borders */
+        .arch-grid {
+            border-left: 1px solid rgba(17, 76, 90, 0.5);
+            border-top: 1px solid rgba(17, 76, 90, 0.5);
+        }
+        .arch-cell {
+            border-right: 1px solid rgba(17, 76, 90, 0.5);
+            border-bottom: 1px solid rgba(17, 76, 90, 0.5);
+            transition: background 300ms ease, border-color 300ms ease;
+        }
+        .arch-cell:hover {
+            background: rgba(17, 76, 90, 0.2);
+            border-color: rgba(255, 200, 1, 0.3);
+        }
+
+        .cyber-box {
+            background: rgba(17, 76, 90, 0.2);
+            border: 1px solid rgba(217, 232, 226, 0.1);
+            backdrop-filter: blur(12px);
+            transition: all 200ms ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .cyber-box::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #FFC801, transparent);
+            transform: translateX(-100%);
+            transition: transform 400ms ease-out;
+        }
+        .cyber-box:hover::before { transform: translateX(100%); }
+        .cyber-box:hover {
+            border-color: rgba(255, 200, 1, 0.4);
+            box-shadow: 0 0 20px rgba(255, 200, 1, 0.05);
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 600ms ease-out, transform 600ms ease-out;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hover-lift { transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+        .arch-cell:hover .hover-lift { transform: translateY(-5px) scale(1.05); filter: brightness(1.2); }
+
+        /* Vertical Text for Testimonials */
+        .vertical-text {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        /* FAQ Accordion Transitions */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 300ms ease-in-out, padding 300ms ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans selection:bg-forsythia selection:text-oceanic relative bg-grid">
+
+    <div id="loader" class="fixed inset-0 bg-oceanic flex items-center justify-center">
+        <div class="relative w-16 h-16 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-t-2 border-forsythia animate-spin"></div>
+            <div class="absolute inset-2 rounded-full border-r-2 border-saffron animate-spin reverse"></div>
+            <span class="font-mono text-xs text-mystic animate-pulse">INIT</span>
+        </div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header class="fixed top-0 w-full z-50 bg-oceanic/80 backdrop-blur-md border-b border-nocturnal/50">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%23FFC801'><path stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 11-18 0 9 9 0 0118 0z' /><path stroke-linecap='round' stroke-linejoin='round' d='M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z' /></svg>" alt="GodSpeed.AI Logo" class="h-6 w-6">
+                <span class="font-mono font-bold text-xl tracking-tight text-arctic">GodSpeed<span class="text-forsythia">.AI</span></span>
+            </div>
+            <nav class="hidden md:flex gap-8 font-mono text-sm text-mystic items-center">
+                <a href="#features" class="hover:text-forsythia transition-colors">Architecture</a>
+                <a href="#case-studies" class="hover:text-forsythia transition-colors">Case Studies</a>
+                <a href="#articles" class="hover:text-forsythia transition-colors">Articles</a>
+                <button class="px-5 py-2 font-mono text-sm border border-nocturnal text-arctic hover:border-forsythia hover:text-forsythia transition-colors duration-200 rounded-sm">
+                    Menu
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="pt-20 z-10 relative">
+        <section class="max-w-7xl mx-auto px-6 pt-20 pb-16 flex flex-col md:flex-row justify-between gap-12 fade-up">
+            <div class="flex-1 space-y-8 max-w-2xl">
+                <h1 class="text-6xl md:text-8xl font-sans font-medium leading-tight tracking-tight text-arctic">
+                    Power your<br>future with AI
+                </h1>
+                <p class="text-lg md:text-xl text-mystic/70 font-light leading-relaxed max-w-lg">
+                    Deploy custom enterprise agents and automate complex workflows. Scale your intelligence with GodSpeed.AI today.
+                </p>
+                <div class="pt-4">
+                    <button class="group px-6 py-3 border border-nocturnal bg-oceanic/50 text-arctic hover:border-forsythia transition-colors flex items-center gap-3 rounded-sm font-mono text-sm">
+                        <span class="w-2 h-2 rounded-sm bg-forsythia animate-pulse"></span>
+                        Build A Workflow
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex flex-col gap-6 text-3xl md:text-4xl font-sans text-arctic/40 md:text-right pt-4">
+                <a href="#" class="hover:text-arctic transition-colors duration-300">AI Strategy</a>
+                <a href="#" class="hover:text-arctic transition-colors duration-300">Custom Agents</a>
+                <a href="#" class="hover:text-arctic transition-colors duration-300">Process Automation</a>
+                <a href="#" class="hover:text-arctic transition-colors duration-300">Data Intelligence</a>
+            </div>
+        </section>
+
+        <div class="max-w-7xl mx-auto px-6 pb-24 fade-up">
+            <div class="flex flex-wrap items-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+                <span class="font-bold text-xl tracking-tighter">❤ aetna</span>
+                <span class="font-bold text-xl tracking-wide flex items-center gap-1">cigna <span class="text-xs">❖</span></span>
+                <span class="font-bold text-xl font-mono">ACME CORP</span>
+                <span class="font-bold text-xl tracking-tight">Anthem ✚♥</span>
+            </div>
+        </div>
+
+        <section class="max-w-7xl mx-auto fade-up px-6 md:px-0">
+            <div class="arch-grid">
+                <div class="arch-cell p-8 md:p-16 lg:p-24 md:col-span-2 lg:col-span-4">
+                    <div class="flex gap-4 mb-8 text-nocturnal">
+                        <svg class="w-8 h-8 text-mystic/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <svg class="w-8 h-8 text-mystic/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h2 class="text-3xl md:text-5xl lg:text-6xl font-sans font-medium leading-tight mb-8 max-w-4xl">
+                        Integrate with the world's most powerful neural engines. Seamlessly connect your custom data to GPT-4, Claude 3, and Perplexity for unmatched precision. Build agents that don't just process, they <span class="text-forsythia">understand</span>.
+                    </h2>
+                    <p class="text-mystic/70 max-w-2xl text-lg font-light">
+                        Unlock the full potential of LLM-native workflows. Our infrastructure ensures low latency and high-fidelity output for every request.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="max-w-7xl mx-auto fade-up px-6 md:px-0 border-t-0">
+            <div class="arch-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+                <div class="arch-cell p-8 lg:p-10 flex flex-col h-full group cursor-pointer">
+                    <div class="h-32 mb-8 flex items-center justify-start text-nocturnal">
+                        <svg class="w-20 h-20 hover-lift stroke-mystic/40 group-hover:stroke-forsythia transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke-width="1">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-mono text-lg text-arctic mb-4 group-hover:text-forsythia transition-colors">Secure Guard</h3>
+                    <p class="text-sm text-mystic/60 leading-relaxed font-sans font-light mt-auto">
+                        We fortify your AI deployments with robust security protocols. Our team ensures every model adheres to strict data privacy standards.
+                    </p>
+                </div>
+
+                <div class="arch-cell p-8 lg:p-10 flex flex-col h-full group cursor-pointer">
+                    <div class="h-32 mb-8 flex items-center justify-start text-nocturnal">
+                        <svg class="w-20 h-20 hover-lift stroke-mystic/40 group-hover:stroke-forsythia transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke-width="1">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-mono text-lg text-arctic mb-4 group-hover:text-forsythia transition-colors">Agent Build</h3>
+                    <p class="text-sm text-mystic/60 leading-relaxed font-sans font-light mt-auto">
+                        Tailored AI agents designed for your specific needs. We develop custom logic and workflows that integrate deeply with your existing tools.
+                    </p>
+                </div>
+
+                <div class="arch-cell p-8 lg:p-10 flex flex-col h-full group cursor-pointer">
+                    <div class="h-32 mb-8 flex items-center justify-start text-nocturnal">
+                        <svg class="w-20 h-20 hover-lift stroke-mystic/40 group-hover:stroke-forsythia transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke-width="1">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-mono text-lg text-arctic mb-4 group-hover:text-forsythia transition-colors">Cloud Scale</h3>
+                    <p class="text-sm text-mystic/60 leading-relaxed font-sans font-light mt-auto">
+                        Infrastructure optimization for high-traffic AI apps. We ensure your systems remain fast, responsive, and ready for any level of demand.
+                    </p>
+                </div>
+
+                <div class="arch-cell p-8 lg:p-10 flex flex-col h-full group cursor-pointer">
+                    <div class="h-32 mb-8 flex items-center justify-start text-nocturnal">
+                        <svg class="w-20 h-20 hover-lift stroke-mystic/40 group-hover:stroke-forsythia transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke-width="1">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-mono text-lg text-arctic mb-4 group-hover:text-forsythia transition-colors">Data Mining</h3>
+                    <p class="text-sm text-mystic/60 leading-relaxed font-sans font-light mt-auto">
+                        Transform raw information into actionable intelligence. We build the pipelines and vector stores that power your organization's future.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="case-studies" class="max-w-7xl mx-auto fade-up mt-16 px-6 md:px-0">
+            <div class="arch-grid">
+                <div class="arch-cell p-8 lg:p-16 md:col-span-2 lg:col-span-4">
+                    <div class="flex items-center gap-2 text-mystic/50 font-mono text-xs uppercase tracking-widest mb-6">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        Case Studies
+                    </div>
+                    <h2 class="text-4xl md:text-6xl lg:text-7xl font-sans font-medium leading-tight mb-6 max-w-3xl text-arctic">
+                        Proven neural<br>solutions
+                    </h2>
+                    <p class="text-mystic/70 max-w-2xl text-lg font-light">
+                        We partner with industry leaders to deploy bespoke AI agents that solve complex operational hurdles and drive measurable growth.
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-l border-r border-nocturnal/50">
+                <div class="flex flex-col md:flex-row border-b border-nocturnal/50 group cursor-pointer bg-oceanic transition-colors duration-500 hover:bg-nocturnal/20">
+                    <div class="w-full md:w-1/4 min-h-[200px] md:min-h-[auto] border-b md:border-b-0 md:border-r border-nocturnal/50 relative overflow-hidden flex items-center justify-center p-8">
+                        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scale-110 group-hover:scale-100 transition-all duration-700 ease-out bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-mystic/30 via-nocturnal to-oceanic z-0"></div>
+                        <span class="font-bold text-2xl tracking-wide flex items-center gap-1 text-arctic z-10 group-hover:text-white transition-colors duration-300">cigna <span class="text-xs">❖</span></span>
+                    </div>
+                    <div class="w-full md:w-32 border-b md:border-b-0 md:border-r border-nocturnal/50 p-8 flex items-start">
+                        <span class="font-mono text-xs text-mystic/50 group-hover:text-mystic transition-colors">//2026</span>
+                    </div>
+                    <div class="flex-1 p-8 lg:p-10 flex flex-col justify-center">
+                        <h3 class="text-xl md:text-2xl text-arctic mb-4 font-sans font-medium">Cigna Smart Health Systems</h3>
+                        <p class="font-mono text-sm text-mystic/60 leading-relaxed max-w-2xl group-hover:text-mystic/80 transition-colors">
+                            Revolutionizing patient care through predictive analytics and seamless AI-driven diagnostic integration tools.
+                        </p>
+                    </div>
+                    <div class="w-full md:w-24 p-8 flex items-center justify-center border-t md:border-t-0 md:border-l border-nocturnal/50 text-mystic/40 group-hover:text-forsythia transition-colors">
+                        <svg class="w-6 h-6 transform group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row border-b border-nocturnal/50 group cursor-pointer bg-oceanic transition-colors duration-500 hover:bg-nocturnal/20">
+                    <div class="w-full md:w-1/4 min-h-[200px] md:min-h-[auto] border-b md:border-b-0 md:border-r border-nocturnal/50 relative overflow-hidden flex items-center justify-center p-8">
+                        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 scale-110 group-hover:scale-100 transition-all duration-700 ease-out bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-900/40 via-nocturnal to-oceanic z-0"></div>
+                        <span class="font-bold text-2xl tracking-tighter text-arctic z-10 group-hover:text-white transition-colors duration-300">❤ aetna</span>
+                    </div>
+                    <div class="w-full md:w-32 border-b md:border-b-0 md:border-r border-nocturnal/50 p-8 flex items-start">
+                        <span class="font-mono text-xs text-mystic/50 group-hover:text-mystic transition-colors">//2026</span>
+                    </div>
+                    <div class="flex-1 p-8 lg:p-10 flex flex-col justify-center">
+                        <h3 class="text-xl md:text-2xl text-arctic mb-4 font-sans font-medium">Aetna Health Data Ecosystem</h3>
+                        <p class="font-mono text-sm text-mystic/60 leading-relaxed max-w-2xl group-hover:text-mystic/80 transition-colors">
+                            We automated Aetna's member data management using secure AI to provide personalized care and clinical insights.
+                        </p>
+                    </div>
+                    <div class="w-full md:w-24 p-8 flex items-center justify-center border-t md:border-t-0 md:border-l border-nocturnal/50 text-mystic/40 group-hover:text-forsythia transition-colors">
+                        <svg class="w-6 h-6 transform group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pricing" class="max-w-7xl mx-auto py-24 fade-up px-6 md:px-0">
+            <div class="arch-grid">
+                <div class="arch-cell p-8">
+                    <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-nocturnal pb-4 gap-4">
+                        <h2 class="text-3xl font-mono font-bold">02 // Pricing Matrix</h2>
+                        
+                        <div class="flex items-center gap-6 bg-nocturnal/20 p-2 rounded-sm border border-nocturnal">
+                            <label class="flex items-center cursor-pointer gap-3 text-sm font-mono text-mystic">
+                                <span id="label-monthly">Monthly</span>
+                                <div class="relative">
+                                    <input type="checkbox" id="billingToggle" class="sr-only" aria-label="Toggle Annual Billing">
+                                    <div class="block bg-oceanic w-10 h-6 rounded-full border border-mystic/30"></div>
+                                    <div id="toggle-dot" class="dot absolute left-1 top-1 bg-forsythia w-4 h-4 rounded-full transition-transform duration-200"></div>
+                                </div>
+                                <span id="label-annual" class="text-forsythia">Annual (-20%)</span>
+                            </label>
+
+                            <select id="currencySelect" class="bg-oceanic text-arctic border border-nocturnal font-mono text-sm px-3 py-1 outline-none focus:border-forsythia cursor-pointer appearance-none rounded-sm" aria-label="Select Currency">
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="INR">INR (₹)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 font-mono">
+                        <div class="cyber-box p-8 flex flex-col h-full rounded-sm">
+                            <h3 class="text-mystic text-lg uppercase tracking-wider mb-2">Starter</h3>
+                            <div class="text-4xl font-bold mb-6 text-arctic flex items-baseline gap-1">
+                                <span id="price-starter"></span><span class="text-sm font-light text-nocturnal">/mo</span>
+                            </div>
+                            <ul class="space-y-4 text-sm text-mystic flex-1">
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> 100k API Requests</li>
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> Standard Latency</li>
+                            </ul>
+                            <button class="mt-8 w-full py-3 border border-nocturnal hover:border-forsythia transition-colors">Select Tier</button>
+                        </div>
+
+                        <div class="cyber-box p-8 flex flex-col h-full rounded-sm border-forsythia/50" style="background: rgba(17, 76, 90, 0.4);">
+                            <h3 class="text-forsythia text-lg uppercase tracking-wider mb-2">Pro</h3>
+                            <div class="text-4xl font-bold mb-6 text-arctic flex items-baseline gap-1">
+                                <span id="price-pro"></span><span class="text-sm font-light text-nocturnal">/mo</span>
+                            </div>
+                            <ul class="space-y-4 text-sm text-mystic flex-1">
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> 2M API Requests</li>
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> Edge Network Latency</li>
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> Custom Webhooks</li>
+                            </ul>
+                            <button class="mt-8 w-full py-3 bg-forsythia text-oceanic font-bold hover:bg-saffron transition-colors">Select Tier</button>
+                        </div>
+
+                        <div class="cyber-box p-8 flex flex-col h-full rounded-sm">
+                            <h3 class="text-mystic text-lg uppercase tracking-wider mb-2">Enterprise</h3>
+                            <div class="text-4xl font-bold mb-6 text-arctic flex items-baseline gap-1">
+                                <span id="price-enterprise"></span><span class="text-sm font-light text-nocturnal">/mo</span>
+                            </div>
+                            <ul class="space-y-4 text-sm text-mystic flex-1">
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> Unlimited Execution</li>
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> Dedicated Neural Hub</li>
+                                <li class="flex items-center gap-2"><span class="text-forsythia">▹</span> SOC2 Compliance</li>
+                            </ul>
+                            <button class="mt-8 w-full py-3 border border-nocturnal hover:border-forsythia transition-colors">Contact Sales</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto fade-up mt-16 px-6 md:px-0">
+            <div class="arch-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+                
+                <div class="arch-cell p-8 lg:p-12 col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-2 text-mystic/50 font-mono text-xs uppercase tracking-widest mb-6">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        Testimonials
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-sans font-medium leading-tight mb-6 text-arctic">
+                        Trusted by the<br>pioneers
+                    </h2>
+                    <p class="text-mystic/70 max-w-lg text-lg font-light">
+                        From high-growth startups to enterprise research labs, GodSpeed.AI is the chosen infrastructure for teams building the next era of AI.
+                    </p>
+                </div>
+                
+                <div class="arch-cell hidden lg:block"></div>
+                <div class="arch-cell hidden lg:block"></div>
+
+                <div class="arch-cell flex h-full group hover:bg-nocturnal/20 transition-colors">
+                    <div class="w-12 border-r border-nocturnal/50 flex flex-col items-center py-8 justify-end text-mystic/40 font-mono text-xs group-hover:text-forsythia transition-colors">
+                        <div class="mb-auto mt-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        </div>
+                        <span class="vertical-text tracking-widest">Vertex Labs</span>
+                    </div>
+                    <div class="flex-1 p-8 flex flex-col">
+                        <h3 class="text-xl text-arctic mb-12 font-sans font-medium">Infrastructure that finally scales</h3>
+                        <div class="mt-auto">
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Rating</p>
+                            <div class="flex text-forsythia mb-6 gap-1">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Comment</p>
+                            <p class="text-sm text-mystic/70 leading-relaxed font-light">The reliability of GodSpeed.AI is unmatched. We've migrated our entire neural pipeline to their edge nodes with zero downtime for our users.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-cell flex h-full group bg-nocturnal/10 hover:bg-nocturnal/30 transition-colors">
+                    <div class="w-12 border-r border-nocturnal/50 flex flex-col items-center py-8 justify-end text-mystic/40 font-mono text-xs group-hover:text-forsythia transition-colors">
+                        <div class="mb-auto mt-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        </div>
+                        <span class="vertical-text tracking-widest">FlowState AI</span>
+                    </div>
+                    <div class="flex-1 p-8 flex flex-col">
+                        <h3 class="text-xl text-arctic mb-12 font-sans font-medium">Saved us months of R&D</h3>
+                        <div class="mt-auto">
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Rating</p>
+                            <div class="flex text-forsythia mb-6 gap-1">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Comment</p>
+                            <p class="text-sm text-mystic/70 leading-relaxed font-light">Instead of building our own agent logic from scratch, we used GodSpeed.AI. We went from a prototype to a global production launch in weeks.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-cell flex h-full group hover:bg-nocturnal/20 transition-colors">
+                    <div class="w-12 border-r border-nocturnal/50 flex flex-col items-center py-8 justify-end text-mystic/40 font-mono text-xs group-hover:text-forsythia transition-colors">
+                        <div class="mb-auto mt-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        </div>
+                        <span class="vertical-text tracking-widest">Neural Sync</span>
+                    </div>
+                    <div class="flex-1 p-8 flex flex-col">
+                        <h3 class="text-xl text-arctic mb-12 font-sans font-medium">Precision in every inference</h3>
+                        <div class="mt-auto">
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Rating</p>
+                            <div class="flex text-forsythia mb-6 gap-1">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Comment</p>
+                            <p class="text-sm text-mystic/70 leading-relaxed font-light">The observability tools allow us to monitor agent accuracy in real-time. It has become a vital part of our model evaluation workflow.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="arch-cell flex h-full group bg-nocturnal/10 hover:bg-nocturnal/30 transition-colors">
+                    <div class="w-12 border-r border-nocturnal/50 flex flex-col items-center py-8 justify-end text-mystic/40 font-mono text-xs group-hover:text-forsythia transition-colors">
+                        <div class="mb-auto mt-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        </div>
+                        <span class="vertical-text tracking-widest">Sentinel Ops</span>
+                    </div>
+                    <div class="flex-1 p-8 flex flex-col">
+                        <h3 class="text-xl text-arctic mb-12 font-sans font-medium">Enterprise-grade by default</h3>
+                        <div class="mt-auto">
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Rating</p>
+                            <div class="flex text-forsythia mb-6 gap-1">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <p class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest mb-2">Comment</p>
+                            <p class="text-sm text-mystic/70 leading-relaxed font-light">The node-based builder is a game changer for our team. Even our non-technical stakeholders can now help map out complex agent behaviors.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="articles" class="max-w-7xl mx-auto fade-up mt-16 px-6 md:px-0">
+            <div class="arch-grid grid grid-cols-1 lg:grid-cols-4">
+                
+                <div class="arch-cell p-8 lg:p-12 col-span-1 lg:col-span-2">
+                    <div class="flex items-center gap-2 text-mystic/50 font-mono text-xs uppercase tracking-widest mb-6">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        Articles
+                    </div>
+                    <h2 class="text-4xl md:text-5xl lg:text-6xl font-sans font-medium leading-tight mb-6 text-arctic">
+                        Insights on neural logic
+                    </h2>
+                    <p class="text-mystic/70 max-w-lg text-lg font-light">
+                        Deep dives into AI architecture, agent automation, and the future of enterprise intelligence. Stay ahead of the neural curve.
+                    </p>
+                </div>
+
+                <div class="arch-cell hidden lg:block col-span-2"></div>
+
+                <div class="arch-cell p-8 lg:p-10 col-span-1 lg:col-span-2 flex flex-col group cursor-pointer hover:bg-nocturnal/20 transition-colors">
+                    <div class="w-full h-64 md:h-80 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-blue-900/50 via-nocturnal to-oceanic mb-8 rounded-sm relative overflow-hidden flex items-end p-6 border border-nocturnal/50">
+                        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-30 mix-blend-overlay"></div>
+                        <h3 class="text-2xl md:text-3xl text-arctic font-sans font-medium relative z-10 drop-shadow-lg group-hover:text-forsythia transition-colors">What It Takes to Turn AI Into a Business Asset</h3>
+                    </div>
+                    <div class="flex justify-between items-end mt-auto">
+                        <div class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest space-y-1">
+                            <p>Apr 29, 2026</p>
+                            <p>2 Mins Read</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-mystic/70 leading-relaxed font-light mt-6 max-w-md">Using AI tools is easy. Turning them into something that drives real outcomes across your business requires structure.</p>
+                </div>
+
+                <div class="arch-cell col-span-1 lg:col-span-2 flex flex-col">
+                    
+                    <div class="flex flex-col md:flex-row border-b border-nocturnal/50 group cursor-pointer hover:bg-nocturnal/20 transition-colors h-1/2">
+                        <div class="w-full md:w-1/2 h-40 md:h-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-mystic/20 to-oceanic p-6 flex items-center justify-center border-r border-nocturnal/50 overflow-hidden relative">
+                             <div class="absolute inset-0 bg-grid opacity-20"></div>
+                             <svg class="w-16 h-16 text-mystic/30 group-hover:scale-110 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
+                            <h3 class="text-xl text-arctic mb-4 font-sans font-medium group-hover:text-forsythia transition-colors">Why Your AI Outputs Feel Inconsistent</h3>
+                            <div class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest space-y-1 mt-auto">
+                                <p>Apr 29, 2026</p>
+                                <p>3 Mins Read</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row group cursor-pointer hover:bg-nocturnal/20 transition-colors h-1/2 border-b border-nocturnal/50 lg:border-b-0">
+                        <div class="w-full md:w-1/2 h-40 md:h-auto bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-nocturnal to-oceanic p-6 flex items-center justify-center border-r border-nocturnal/50 overflow-hidden relative">
+                            <div class="w-32 h-32 rounded-full border border-mystic/10 group-hover:scale-125 transition-transform duration-700"></div>
+                        </div>
+                        <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
+                            <h3 class="text-xl text-arctic mb-4 font-sans font-medium group-hover:text-forsythia transition-colors">From Prompting to Systems: The Real Shift in AI</h3>
+                            <div class="font-mono text-[10px] text-mystic/50 uppercase tracking-widest space-y-1 mt-auto">
+                                <p>Apr 29, 2026</p>
+                                <p>2 Mins Read</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <div class="arch-cell col-span-1 lg:col-span-4 p-8 flex flex-col md:flex-row items-center justify-between border-t-0 lg:border-t border-nocturnal/50">
+                    <p class="font-mono text-sm text-mystic/70 mb-4 md:mb-0">Access all our articles in one place.</p>
+                    <button class="px-6 py-3 border border-nocturnal bg-nocturnal/30 text-arctic hover:border-forsythia transition-colors flex items-center gap-3 rounded-sm font-mono text-sm group">
+                        <span class="text-mystic group-hover:text-forsythia transition-colors">▹</span>
+                        View Articles
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto fade-up mt-16 px-6 md:px-0">
+            <div class="arch-grid grid grid-cols-1 md:grid-cols-2">
+                
+                <div class="arch-cell p-8 lg:p-16 flex flex-col">
+                    <div class="flex items-center gap-2 text-mystic/50 font-mono text-xs uppercase tracking-widest mb-6">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        FAQ
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-sans font-medium leading-tight mb-20 text-arctic">
+                        Common<br>inquiries
+                    </h2>
+                    
+                    <div class="mt-auto">
+                        <p class="text-mystic/70 max-w-sm text-sm font-light leading-relaxed mb-6">
+                            Everything you need to know about deploying, scaling, and securing your neural agents with GodSpeed.AI. Can't find an answer?
+                        </p>
+                        <button class="px-6 py-3 border border-nocturnal bg-nocturnal/30 text-arctic hover:border-forsythia transition-colors flex items-center gap-3 rounded-sm font-mono text-sm group w-fit">
+                            <span class="w-1.5 h-1.5 bg-mystic group-hover:bg-forsythia transition-colors rounded-full"></span>
+                            Contact Us
+                        </button>
+                    </div>
+                </div>
+
+                <div class="arch-cell flex flex-col bg-oceanic/30">
+                    <div class="flex font-mono text-xs text-mystic/50 border-b border-nocturnal/50">
+                        <button class="flex-1 py-4 text-arctic bg-nocturnal/50 border-r border-nocturnal/50 transition-colors">Overview</button>
+                        <button class="flex-1 py-4 hover:bg-nocturnal/20 border-r border-nocturnal/50 transition-colors">Security</button>
+                        <button class="flex-1 py-4 hover:bg-nocturnal/20 border-r border-nocturnal/50 transition-colors">Protocols</button>
+                        <button class="flex-1 py-4 hover:bg-nocturnal/20 transition-colors">Licensing</button>
+                    </div>
+
+                    <div class="flex-1 divide-y divide-nocturnal/50">
+                        
+                        <div class="faq-item">
+                            <button class="w-full p-6 lg:p-8 flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-4">
+                                    <svg class="w-4 h-4 text-mystic/40" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+                                    <span class="text-lg text-arctic font-sans group-hover:text-forsythia transition-colors">What is the GodSpeed.AI platform?</span>
+                                </div>
+                                <svg class="w-5 h-5 text-mystic/50 faq-icon transform rotate-45 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg>
+                            </button>
+                            <div class="faq-content px-6 lg:px-8 pb-8 font-light text-sm text-mystic/70 leading-relaxed max-w-xl" style="max-height: 200px;">
+                                GodSpeed.AI is a specialized infrastructure for building and deploying custom AI agents. We provide the neural logic and edge nodes required to run autonomous workflows at enterprise scale.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="w-full p-6 lg:p-8 flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-4">
+                                    <svg class="w-4 h-4 text-mystic/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                    <span class="text-lg text-arctic font-sans group-hover:text-forsythia transition-colors">Who is this template designed for?</span>
+                                </div>
+                                <svg class="w-5 h-5 text-mystic/50 faq-icon transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg>
+                            </button>
+                            <div class="faq-content px-6 lg:px-8 pb-0 font-light text-sm text-mystic/70 leading-relaxed max-w-xl">
+                                It is designed for enterprise teams, developers, and forward-thinking organizations looking to harness the power of scalable AI workflows without compromising on security or architecture.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="w-full p-6 lg:p-8 flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-4">
+                                    <svg class="w-4 h-4 text-mystic/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                                    <span class="text-lg text-arctic font-sans group-hover:text-forsythia transition-colors">Does GodSpeed.AI provide pre-built agents?</span>
+                                </div>
+                                <svg class="w-5 h-5 text-mystic/50 faq-icon transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg>
+                            </button>
+                            <div class="faq-content px-6 lg:px-8 pb-0 font-light text-sm text-mystic/70 leading-relaxed max-w-xl">
+                                Yes, our platform comes with a library of robust, industry-standard pre-built agents that can be deployed instantly, alongside the tools to build your own from scratch.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="w-full p-6 lg:p-8 flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-4">
+                                    <svg class="w-4 h-4 text-mystic/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                    <span class="text-lg text-arctic font-sans group-hover:text-forsythia transition-colors">How does it differ from a standard chatbot?</span>
+                                </div>
+                                <svg class="w-5 h-5 text-mystic/50 faq-icon transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg>
+                            </button>
+                            <div class="faq-content px-6 lg:px-8 pb-0 font-light text-sm text-mystic/70 leading-relaxed max-w-xl">
+                                Standard chatbots follow rigid scripts. GodSpeed.AI agents utilize LLM-native logic to understand intent, route complex workflows, and autonomously execute multi-step processes across your toolstack.
+                            </div>
+                        </div>
+
+                        <div class="faq-item">
+                            <button class="w-full p-6 lg:p-8 flex items-center justify-between text-left group">
+                                <div class="flex items-center gap-4">
+                                    <svg class="w-4 h-4 text-mystic/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                                    <span class="text-lg text-arctic font-sans group-hover:text-forsythia transition-colors">Can I use my own custom domain?</span>
+                                </div>
+                                <svg class="w-5 h-5 text-mystic/50 faq-icon transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg>
+                            </button>
+                            <div class="faq-content px-6 lg:px-8 pb-0 font-light text-sm text-mystic/70 leading-relaxed max-w-xl">
+                                Yes. All Enterprise tiers include custom domain mapping, dedicated IPs, and whitelabeled agent interfaces.
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-24 pt-24 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-nocturnal/40 via-oceanic to-[#172B36] border-t border-nocturnal/50 relative overflow-hidden">
+            <div class="absolute inset-0 bg-grid opacity-30 mix-blend-overlay"></div>
+            
+            <div class="max-w-7xl mx-auto px-6 relative z-10">
+                <div class="max-w-xl mx-auto md:mx-0 mb-32 flex flex-col items-start md:pl-[25%] lg:pl-[33%]">
+                    <div class="flex items-center gap-2 text-mystic/50 font-mono text-xs uppercase tracking-widest mb-6">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                        Get Started
+                    </div>
+                    <h2 class="text-4xl md:text-5xl lg:text-6xl font-sans font-medium leading-tight mb-4 text-arctic">
+                        Get smarter about AI systems
+                    </h2>
+                    <p class="text-mystic/70 text-lg font-light mb-8">
+                        Weekly insights on automation, AI workflows, and real builds. No fluff, just what works.
+                    </p>
+                    
+                    <form class="w-full flex" onsubmit="event.preventDefault();">
+                        <input type="email" placeholder="jane@company.com" class="flex-1 bg-oceanic/50 border border-nocturnal/80 text-arctic px-4 py-3 outline-none focus:border-forsythia transition-colors font-mono text-sm placeholder-mystic/30" required>
+                        <button type="submit" class="bg-mystic text-oceanic font-bold px-6 py-3 font-mono text-sm hover:bg-forsythia transition-colors flex items-center gap-2">
+                            <span class="text-xs">▹</span> Subscribe
+                        </button>
+                    </form>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-12 pb-16 border-b border-nocturnal/30">
+                    
+                    <div class="flex items-end md:items-start pb-8 md:pb-0 justify-center md:justify-start">
+                        <svg class="w-32 h-32 fill-arctic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" fill="currentColor"/></svg>
+                    </div>
+
+                    <div class="flex flex-col gap-4 font-mono text-sm">
+                        <h4 class="text-mystic/40 uppercase tracking-widest text-[10px] mb-2">Quick Links</h4>
+                        <a href="#" class="text-arctic hover:text-forsythia transition-colors flex items-center gap-2"><span class="text-forsythia">→</span> Home</a>
+                        <a href="#pricing" class="text-mystic/70 hover:text-arctic transition-colors">Pricing</a>
+                        <a href="#case-studies" class="text-mystic/70 hover:text-arctic transition-colors">Projects</a>
+                        <a href="#articles" class="text-mystic/70 hover:text-arctic transition-colors">Articles</a>
+                    </div>
+
+                    <div class="flex flex-col gap-4 font-mono text-sm">
+                        <h4 class="text-mystic/40 uppercase tracking-widest text-[10px] mb-2">Company</h4>
+                        <a href="#" class="text-mystic/70 hover:text-arctic transition-colors">About Us</a>
+                        <a href="#" class="text-mystic/70 hover:text-arctic transition-colors">Contact Us</a>
+                        <a href="#" class="text-mystic/70 hover:text-arctic transition-colors">Book A Call</a>
+                        <a href="#" class="text-mystic/70 hover:text-arctic transition-colors">More Templates</a>
+                    </div>
+
+                    <div class="flex flex-col gap-4 font-mono text-sm">
+                        <h4 class="text-mystic/40 uppercase tracking-widest text-[10px] mb-2">Policies</h4>
+                        <a href="#" class="text-mystic/70 hover:text-arctic transition-colors">Terms & Conditions</a>
+                        <a href="#" class="text-mystic/70 hover:text-arctic transition-colors">Privacy Policy</a>
+                        
+                        <div class="flex items-center gap-3 mt-4">
+                            <a href="#" class="p-2 border border-nocturnal hover:border-forsythia text-mystic/50 hover:text-forsythia transition-colors rounded-sm" aria-label="X (Twitter)">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.008 4.15H5.078z"/></svg>
+                            </a>
+                            <a href="#" class="p-2 border border-nocturnal hover:border-forsythia text-mystic/50 hover:text-forsythia transition-colors rounded-sm" aria-label="LinkedIn">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                            </a>
+                            <a href="#" class="p-2 border border-nocturnal hover:border-forsythia text-mystic/50 hover:text-forsythia transition-colors rounded-sm" aria-label="YouTube">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            </a>
+                            <a href="#" class="p-2 border border-nocturnal hover:border-forsythia text-mystic/50 hover:text-forsythia transition-colors rounded-sm" aria-label="Instagram">
+                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="py-8 flex flex-col md:flex-row justify-between items-center text-xs font-mono text-mystic/40">
+                    <p>&copy; 2026 GodSpeed.AI. Architecture deployed.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            /* =========================================================================
+               1. LOADING CHOREOGRAPHY
+               ========================================================================= */
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 500);
+            }, 500);
+
+            /* =========================================================================
+               2. SCROLL OBSERVER ANIMATIONS (FADE UP)
+               ========================================================================= */
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-up').forEach(element => {
+                observer.observe(element);
+            });
+
+            /* =========================================================================
+               3. PRICING ENGINE
+               ========================================================================= */
+            const pricingMatrix = {
+                baseRates: { starter: 29, pro: 79, enterprise: 199 },
+                currencyMultipliers: { USD: 1, INR: 83.5, EUR: 0.92 },
+                regionalTariffs: { USD: 1.0, INR: 1.18, EUR: 1.10 }
+            };
+
+            const toggle = document.getElementById('billingToggle');
+            const currencySelect = document.getElementById('currencySelect');
+            const toggleDot = document.getElementById('toggle-dot');
+            const priceNodes = {
+                starter: document.getElementById('price-starter'),
+                pro: document.getElementById('price-pro'),
+                enterprise: document.getElementById('price-enterprise')
+            };
+
+            const calculatePrices = () => {
+                if(!toggle) return;
+                const isAnnual = toggle.checked;
+                const currency = currencySelect.value;
+                
+                toggleDot.style.transform = isAnnual ? 'translateX(100%)' : 'translateX(0)';
+
+                const mult = pricingMatrix.currencyMultipliers[currency];
+                const tariff = pricingMatrix.regionalTariffs[currency];
+                const annualFactor = isAnnual ? 0.8 : 1.0; 
+                const symbol = currency === 'USD' ? '$' : currency === 'EUR' ? '€' : '₹';
+
+                for (const tier in pricingMatrix.baseRates) {
+                    const base = pricingMatrix.baseRates[tier];
+                    const finalPrice = (base * mult * tariff * annualFactor).toFixed(0);
+                    if(priceNodes[tier]) {
+                        priceNodes[tier].textContent = `${symbol}${finalPrice}`;
+                    }
+                }
+            };
+
+            if(toggle && currencySelect) {
+                toggle.addEventListener('change', calculatePrices);
+                currencySelect.addEventListener('change', calculatePrices);
+                calculatePrices();
+            }
+
+            /* =========================================================================
+               4. FAQ ACCORDION ENGINE
+               ========================================================================= */
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach(item => {
+                const btn = item.querySelector('button');
+                const content = item.querySelector('.faq-content');
+                const icon = item.querySelector('.faq-icon');
+
+                btn.addEventListener('click', () => {
+                    const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+                    
+                    // Close all others
+                    faqItems.forEach(otherItem => {
+                        const otherContent = otherItem.querySelector('.faq-content');
+                        const otherIcon = otherItem.querySelector('.faq-icon');
+                        otherContent.style.maxHeight = '0px';
+                        otherContent.style.paddingBottom = '0px';
+                        otherIcon.style.transform = 'rotate(0deg)';
+                    });
+
+                    // Toggle selected
+                    if (!isOpen) {
+                        content.style.maxHeight = content.scrollHeight + 'px';
+                        content.style.paddingBottom = '2rem';
+                        icon.style.transform = 'rotate(45deg)';
+                    }
+                });
+            });
+
+            /* =========================================================================
+               5. THREE.JS BACKGROUND MATRIX (CYBER-SPACE)
+               ========================================================================= */
+            if(typeof THREE !== 'undefined') {
+                const canvas = document.getElementById('bg-canvas');
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false }); 
+                
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+                const particlesGeom = new THREE.BufferGeometry();
+                const particleCount = 600;
+                const posArray = new Float32Array(particleCount * 3);
+
+                for(let i = 0; i < particleCount * 3; i++) {
+                    posArray[i] = (Math.random() - 0.5) * 100;
+                }
+                
+                particlesGeom.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                
+                const particlesMat = new THREE.PointsMaterial({
+                    size: 0.1,
+                    color: 0xD9E8E2, 
+                    transparent: true,
+                    opacity: 0.6,
+                    blending: THREE.AdditiveBlending
+                });
+
+                const particleMesh = new THREE.Points(particlesGeom, particlesMat);
+                scene.add(particleMesh);
+                camera.position.z = 25;
+
+                let clock = new THREE.Clock();
+                
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    const elapsedTime = clock.getElapsedTime();
+                    particleMesh.rotation.y = elapsedTime * 0.05;
+                    particleMesh.rotation.x = elapsedTime * 0.02;
+                    renderer.render(scene, camera);
+                };
+                
+                animate();
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
